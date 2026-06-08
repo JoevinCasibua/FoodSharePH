@@ -33,10 +33,7 @@ The system automatically generates mock data and accounts on the first run. All 
 
 Follow these steps to run the application in your own terminal (PowerShell or Command Prompt):
 
-### 1. Open your terminal and navigate to the project folder:
-```powershell
-cd c:\Users\jayja\Downloads\here\startup\anything\FoodSharePH
-```
+### 1. Open your terminal and navigate to the project folder: 
 
 ### 2. Activate the Virtual Environment:
 The project uses a Python virtual environment to manage dependencies. You must activate it before running the app.
