@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center mt-5 pt-3 fade-in-up">
+    <div class="col-md-5">
+        <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+            <div class="row g-0">
+                <div class="col-12 p-5 text-center bg-primary-custom text-white position-relative">
+                    <div class="position-absolute top-0 start-0 w-100 h-100 opacity-25" style="background-image: url('data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'0.4\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
+                    <i class="fa-solid fa-leaf fa-3x mb-3 text-accent position-relative"></i>
+                    <h3 class="fw-bold position-relative">Welcome Back</h3>
+                    <p class="mb-0 position-relative opacity-75">Sign in to your account</p>
+                </div>
+                <div class="col-12 p-5 bg-white">
+                    <form action="{{ url_for('login') }}" method="POST">
+                        <div class="form-floating mb-4">
+                            <input type="text" class="form-control rounded-3" id="username" name="username" required placeholder="Username">
+                            <label for="username" class="text-muted"><i class="fa-solid fa-user me-2"></i>Username</label>
+                        </div>
+                        <div class="form-floating mb-4">
+                            <input type="password" class="form-control rounded-3" id="password" name="password" required placeholder="Password">
+                            <label for="password" class="text-muted"><i class="fa-solid fa-lock me-2"></i>Password</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg w-100 rounded-pill shadow hover-lift fw-bold">Login</button>
+                    </form>
+                    <div class="mt-4 text-center">
+                        <small class="text-muted d-block mb-2">Demo Accounts (Password is always 'password'):</small>
+                        <span class="badge bg-light text-dark border me-1">admin</span>
+                        <span class="badge bg-light text-dark border me-1">bakery</span>
+                        <span class="badge bg-light text-dark border">charity</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center mt-4 fade-in-up" style="animation-delay: 0.2s;">
+            <p class="text-muted">Don't have an account? <a href="#" data-bs-toggle="modal" data-bs-target="#applyModal" class="text-primary fw-bold text-decoration-none">Apply Now</a></p>
+        </div>
+    </div>
+</div>
+
+<!-- Apply Modal -->
+<div class="modal fade" id="applyModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold"><i class="fa-solid fa-seedling text-success me-2"></i>Apply for an Account</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4 p-md-5">
+                <form action="{{ url_for('apply') }}" method="POST">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted fw-bold small">Organization Name</label>
+                            <input type="text" class="form-control form-control-lg rounded-3 bg-light border-0" name="org_name" required placeholder="e.g. Hope Kitchen">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted fw-bold small">Role</label>
+                            <select name="role" class="form-select form-select-lg rounded-3 bg-light border-0">
+                                <option value="donor">Donor (Bakery, Restaurant, etc.)</option>
+                                <option value="recipient">Recipient (Charity, Community Kitchen)</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label text-muted fw-bold small">Full Address</label>
+                            <input type="text" class="form-control form-control-lg rounded-3 bg-light border-0" name="address" required placeholder="e.g. 123 Main St, Cavite">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted fw-bold small">Desired Username</label>
+                            <input type="text" class="form-control form-control-lg rounded-3 bg-light border-0" name="username" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted fw-bold small">Password</label>
+                            <input type="password" class="form-control form-control-lg rounded-3 bg-light border-0" name="password" required>
+                        </div>
+                        <div class="col-12 mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg w-100 rounded-pill fw-bold hover-lift shadow-sm">Submit Application</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

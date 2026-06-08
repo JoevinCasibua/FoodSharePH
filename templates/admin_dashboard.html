@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row fade-in-up">
+    <!-- Sidebar -->
+    <div class="col-md-3 mb-4">
+        <div class="card border-0 shadow-sm rounded-4 sticky-top" style="top: 100px;">
+            <div class="card-body p-4 text-center">
+                <div class="bg-primary-custom rounded-circle d-inline-flex justify-content-center align-items-center mb-3 text-white" style="width: 80px; height: 80px;">
+                    <i class="fa-solid fa-user-shield fa-2x"></i>
+                </div>
+                <h5 class="fw-bold text-dark">System Admin</h5>
+                <span class="badge bg-danger rounded-pill px-3 py-1 mb-3">Superuser</span>
+                
+                <hr class="my-4 text-muted">
+                
+                <div class="nav flex-column nav-pills text-start" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+                    <button class="nav-link active rounded-pill fw-bold mb-2 text-start px-4 py-3" data-bs-toggle="pill" data-bs-target="#overview" type="button"><i class="fa-solid fa-chart-pie me-2"></i> Overview</button>
+                    <button class="nav-link rounded-pill fw-bold mb-2 text-start px-4 py-3" data-bs-toggle="pill" data-bs-target="#users" type="button">
+                        <i class="fa-solid fa-users me-2"></i> User Approvals
+                        {% if pending_count > 0 %}
+                            <span class="badge bg-danger ms-2">{{ pending_count }}</span>
+                        {% endif %}
+                    </button>
+                    <button class="nav-link rounded-pill fw-bold mb-2 text-start px-4 py-3" data-bs-toggle="pill" data-bs-target="#register" type="button"><i class="fa-solid fa-building-circle-check me-2"></i> Register Center</button>
+                    <button class="nav-link rounded-pill fw-bold text-start px-4 py-3" data-bs-toggle="pill" data-bs-target="#requests" type="button"><i class="fa-solid fa-hand-holding-heart me-2"></i> Food Requests</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="col-md-9">
+        <div class="tab-content">
+            
+            <!-- OVERVIEW TAB -->
+            <div class="tab-pane fade show active" id="overview">
+                <h3 class="fw-bold mb-4">Global System Overview</h3>
+                <div class="row g-4 mb-5">
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm rounded-4 h-100 bg-primary-custom text-white hover-lift">
+                            <div class="card-body p-4">
+                                <h6 class="opacity-75">Total Food Saved</h6>
+                                <h1 class="display-4 fw-bold">{{ total_food }}<span class="fs-4">kg</span></h1>
+                                <i class="fa-solid fa-earth-americas position-absolute bottom-0 end-0 p-3 opacity-25 fa-4x"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm rounded-4 h-100 hover-lift">
+                            <div class="card-body p-4 text-center">
+                                <h6 class="text-muted">Active Organizations</h6>
+                                <h1 class="display-4 fw-bold text-primary">{{ active_count }}</h1>
+                                <i class="fa-solid fa-building text-primary opacity-25 position-absolute bottom-0 end-0 p-3 fa-4x"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm rounded-4 h-100 hover-lift">
+                            <div class="card-body p-4 text-center">
+                                <h6 class="text-muted">Pending Approvals</h6>
+                                <h1 class="display-4 fw-bold text-warning">{{ pending_count }}</h1>
+                                <i class="fa-solid fa-user-clock text-warning opacity-25 position-absolute bottom-0 end-0 p-3 fa-4x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- USERS TAB -->
+            <div class="tab-pane fade" id="users">
+                <h3 class="fw-bold mb-4">User Management</h3>
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="ps-4 py-3">Organization</th>
+                                    <th class="py-3">Role</th>
+                                    <th class="py-3">Status</th>
+                                    <th class="pe-4 py-3 text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for u in users %}
+                                <tr>
+                                    <td class="ps-4">
+                                        <h6 class="mb-0 fw-bold">{{ u.org_name }}</h6>
+                                        <small class="text-muted"><i class="fa-solid fa-map-pin"></i> {{ u.address }}</small>
+                                    </td>
+                                    <td>
+                                        {% if u.role == 'donor' %}
+                                            <span class="badge bg-primary-subtle text-primary rounded-pill"><i class="fa-solid fa-store"></i> Donor</span>
+                                        {% else %}
+                                            <span class="badge bg-success-subtle text-success rounded-pill"><i class="fa-solid fa-hand-holding-heart"></i> Recipient</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if u.is_approved %}
+                                            <span class="badge bg-success">Approved</span>
+                                        {% else %}
+                                            <span class="badge bg-warning text-dark">Pending</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="pe-4 text-end">
+                                        {% if not u.is_approved %}
+                                            <a href="{{ url_for('approve_user', user_id=u.id) }}" class="btn btn-sm btn-success rounded-pill fw-bold">Approve</a>
+                                        {% endif %}
+                                        <a href="{{ url_for('delete_user', user_id=u.id) }}" class="btn btn-sm btn-outline-danger rounded-pill" onclick="return confirm('Are you sure you want to delete this user?');"><i class="fa-solid fa-trash"></i></a>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-5 text-muted">No users found.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- REQUESTS TAB -->
+            <div class="tab-pane fade" id="requests">
+                <h3 class="fw-bold mb-4">Food Requests Feed</h3>
+                <div class="row g-3">
+                    {% for req in food_requests %}
+                    <div class="col-12">
+                        <div class="card border-0 shadow-sm rounded-4 hover-lift">
+                            <div class="card-body p-4 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h5 class="fw-bold text-dark mb-1">{{ req.description }}</h5>
+                                    <p class="text-muted small mb-0">Requested by: <b>{{ req.requester.org_name }}</b> on {{ req.date_requested.strftime('%b %d, %Y') }}</p>
+                                </div>
+                                <div class="text-end">
+                                    {% if req.status == 'fulfilled' %}
+                                        <span class="badge bg-success rounded-pill fs-6 px-3 py-2 mb-2"><i class="fa-solid fa-check"></i> Fulfilled</span>
+                                    {% elif req.status == 'pending_donor' %}
+                                        <span class="badge bg-info text-dark rounded-pill fs-6 px-3 py-2 mb-2"><i class="fa-solid fa-satellite-dish"></i> Looking for Donors</span><br>
+                                        <small class="text-muted">Broadcasted</small>
+                                    {% else %}
+                                        <span class="badge bg-danger rounded-pill fs-6 px-3 py-2 mb-2"><i class="fa-solid fa-clock"></i> Waiting to Broadcast</span><br>
+                                        <a href="{{ url_for('broadcast_request', req_id=req.id) }}" class="btn btn-sm btn-primary rounded-pill fw-bold shadow-sm"><i class="fa-solid fa-bullhorn me-1"></i> Broadcast to Donors</a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="col-12 text-center py-5 text-muted">
+                        <i class="fa-solid fa-inbox fa-3x mb-3 opacity-25"></i>
+                        <h5>No requests pending.</h5>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- REGISTER CENTER TAB -->
+            <div class="tab-pane fade" id="register">
+                <h3 class="fw-bold mb-4">Register a Food Center</h3>
+                <div class="card border-0 shadow-sm rounded-4">
+                    <div class="card-body p-5">
+                        <form action="{{ url_for('register_center') }}" method="POST">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label text-muted fw-bold small">Organization Name</label>
+                                    <input type="text" class="form-control form-control-lg rounded-3 bg-light border-0" name="org_name" required placeholder="e.g. Hope Kitchen">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label text-muted fw-bold small">Role</label>
+                                    <select name="role" class="form-select form-select-lg rounded-3 bg-light border-0">
+                                        <option value="donor">Donor (Bakery, Restaurant)</option>
+                                        <option value="recipient">Recipient (Charity, Kitchen)</option>
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label text-muted fw-bold small">Full Address</label>
+                                    <input type="text" class="form-control form-control-lg rounded-3 bg-light border-0" name="address" required placeholder="e.g. 123 Main St, Cavite">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label text-muted fw-bold small">Login Username</label>
+                                    <input type="text" class="form-control form-control-lg rounded-3 bg-light border-0" name="username" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label text-muted fw-bold small">Login Password</label>
+                                    <input type="password" class="form-control form-control-lg rounded-3 bg-light border-0" name="password" required>
+                                </div>
+                                <div class="col-12 mt-4">
+                                    <button type="submit" class="btn btn-primary btn-lg w-100 rounded-pill fw-bold hover-lift shadow-sm">Register Center & Auto-Approve</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

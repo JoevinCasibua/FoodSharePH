@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 fade-in-up">
+    <div>
+        <h2 class="fw-bold">Welcome, {{ session.get('org_name') }}</h2>
+        <p class="text-muted">Charity & Community Kitchen Dashboard</p>
+    </div>
+    <div class="text-end">
+        <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill fs-6 border border-success border-opacity-25 mb-2">
+            <i class="fa-solid fa-hand-holding-heart"></i> Recipient
+        </span>
+        <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-chart-line text-primary me-2"></i> {{ total_received }} Meals Received</h5>
+    </div>
+</div>
+
+<div class="row g-4 fade-in-up" style="animation-delay: 0.1s;">
+    <!-- Request Food Panel -->
+    <div class="col-md-5">
+        <div class="card h-100 shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
+                <h5 class="fw-bold text-dark"><i class="fa-solid fa-bullhorn text-accent me-2"></i> Broadcast Need</h5>
+                <p class="text-muted small">Send a food request to the System Admin.</p>
+            </div>
+            <div class="card-body p-4">
+                <form action="{{ url_for('request_food') }}" method="POST">
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">What do you need?</label>
+                        <input type="text" name="description" class="form-control rounded-3 bg-light border-0 p-3" required placeholder="e.g., Bread, Hot Meals, Canned Goods">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label text-muted small fw-bold">Quantity Needed</label>
+                        <input type="number" name="quantity" class="form-control rounded-3 bg-light border-0 p-3" required placeholder="e.g., 50">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 rounded-pill py-3 fw-bold hover-lift shadow-sm">Submit Request</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Requests Status -->
+    <div class="col-md-7">
+        <div class="card h-100 shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
+                <h5 class="fw-bold text-dark"><i class="fa-solid fa-clock-rotate-left text-warning me-2"></i> My Active Requests</h5>
+            </div>
+            <div class="card-body p-4">
+                <ul class="list-group list-group-flush">
+                    {% for req in requests %}
+                    <li class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="fw-bold mb-1">{{ req.description }}</h6>
+                            <small class="text-muted">Quantity: {{ req.quantity_needed }} &bull; {{ req.date_requested.strftime('%b %d') }}</small>
+                        </div>
+                        {% if req.status == 'pending_admin' %}
+                            <span class="badge bg-warning text-dark rounded-pill">Pending Admin</span>
+                        {% elif req.status == 'pending_donor' %}
+                            <span class="badge bg-info text-dark rounded-pill">Looking for Donors</span>
+                        {% else %}
+                            <span class="badge bg-success rounded-pill">Fulfilled</span>
+                        {% endif %}
+                    </li>
+                    {% else %}
+                    <li class="list-group-item px-0 py-4 text-center text-muted border-0">
+                        <i class="fa-solid fa-inbox fa-2x mb-2 opacity-25"></i>
+                        <p class="mb-0">You have no active food requests.</p>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Map Quick Link -->
+<div class="row mt-4 fade-in-up" style="animation-delay: 0.2s;">
+    <div class="col-12">
+        <div class="card bg-primary-custom text-white border-0 shadow-sm rounded-4 overflow-hidden hover-lift" style="cursor: pointer;" onclick="window.location.href='{{ url_for('donations') }}'">
+            <div class="card-body p-5 d-flex justify-content-between align-items-center position-relative">
+                <div class="position-relative z-1">
+                    <h3 class="fw-bold mb-1">Find Available Food Nearby</h3>
+                    <p class="opacity-75 mb-0">Browse the map to instantly claim available donations from verified bakeries and restaurants.</p>
+                </div>
+                <div class="position-relative z-1">
+                    <button class="btn btn-light text-primary rounded-pill px-4 py-2 fw-bold shadow-sm">Open Map <i class="fa-solid fa-arrow-right ms-2"></i></button>
+                </div>
+                <i class="fa-solid fa-map-location-dot position-absolute top-50 end-0 translate-middle-y opacity-10" style="font-size: 10rem; margin-right: 15%;"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Donation History -->
+<div class="row mt-4 fade-in-up" style="animation-delay: 0.3s;">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="card-header bg-white border-0 pt-4 pb-2 px-4">
+                <h5 class="fw-bold mb-0"><i class="fa-solid fa-clock-rotate-left text-muted me-2"></i> Donation Receipt History</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="ps-4 py-3">Item Received</th>
+                                <th class="py-3">Donor</th>
+                                <th class="py-3">Quantity</th>
+                                <th class="py-3">Date Received</th>
+                                <th class="pe-4 py-3 text-end">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for d in history %}
+                            <tr>
+                                <td class="ps-4 fw-bold text-dark"><i class="fa-solid fa-box text-muted me-2"></i> {{ d.item_name }}</td>
+                                <td>{{ d.donor.org_name }}</td>
+                                <td>{{ d.quantity }}</td>
+                                <td class="text-muted">{{ d.date_matched.strftime('%b %d, %Y') }}</td>
+                                <td class="pe-4 text-end">
+                                    <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2"><i class="fa-solid fa-check"></i> Fulfilled</span>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center py-5 text-muted">
+                                    <p>No donation history found yet.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
